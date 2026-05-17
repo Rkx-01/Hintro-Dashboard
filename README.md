@@ -1,204 +1,158 @@
-# Hintro Mock Server
+# Hintro Dashboard
 
-Mock server for testing Hintro backend APIs.
+A responsive, Vite-powered React + TypeScript dashboard built for the Hintro frontend assignment.
 
+## Overview
+This project simulates a modern meeting dashboard using local state and mock API responses. It includes:
+- authenticated client-side routing
+- two user roles (`u1` and `u2`) to represent empty and active data states
+- dashboard metrics, call history, and insights cards
+- a feedback modal for user ratings
+- responsive layout for mobile and desktop
 
-## Users
+The app is built with React 19, TypeScript, Vite, and React Router v7. It uses `localStorage` to persist auth state across browser refreshes.
 
-Two users are available for testing:
+## Tech Stack
+- React 19
+- TypeScript 6
+- Vite 8
+- React Router DOM 7
+- Lucide React icons
+- ESLint
 
-| User ID | Description |
-|---------|-------------|
-| `u1` | Returns empty responses (new user with no data) |
-| `u2` | Returns randomized data (active user) |
+## Prerequisites
+- Node.js 20.x installed
+- npm 10.x installed
+- Docker installed if using container mode
 
-To switch users, pass `x-user-id` header.
+## Setup
+1. Open a terminal and change into the dashboard project:
+   ```bash
+   cd hintro-dashboard
+   ```
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
 
-## Endpoints
-
-### Profile
-
+## Run Locally
+Start the development server:
+```bash
+npm run dev
 ```
-GET /api/auth/profile
-Headers: x-user-id: u1 | u2
+Then open the URL shown in the terminal (default: `http://localhost:4173`).
+
+## Production Build
+Build the app for production:
+```bash
+npm run build
 ```
-
-Returns user profile data.
-
-**Response (u1):**
-```json
-{
-  "id": "u1",
-  "email": "john@example.com",
-  "firstName": "John",
-  "lastName": "Doe",
-  "login_method": "google",
-  "status": "active",
-  "is_hintro_admin": false,
-  "createdAt": "2024-01-15T10:00:00Z",
-  "updatedAt": "2024-06-20T14:30:00Z"
-}
-```
-
----
-
-### Dashboard
-
-```
-GET /api/auth/dashboard
-Headers: x-user-id: u1 | u2
-```
-
-Returns user data with subscription and usage info.
-
-**Response (u1 - empty):**
-```json
-{
-  "user": { ... },
-  "subscription": null,
-  "usage": {
-    "kb_files": { "used": 0, "limit": 100, "percentage": 0 },
-    "vocab_terms": 0,
-    "notes": 0
-  }
-}
+Preview the production build:
+```bash
+npm run preview
 ```
 
-**Response (u2 - with data):**
-```json
-{
-  "user": { ... },
-  "subscription": {
-    "plan": "professional",
-    "billing_cycle": "monthly",
-    "status": "active"
-  },
-  "usage": {
-    "kb_files": { "used": 181, "limit": 1000, "percentage": 34 },
-    "vocab_terms": 104,
-    "notes": 24
-  }
-}
+## Linting
+Run ESLint to validate source code:
+```bash
+npm run lint
 ```
 
----
+## Docker
+This project includes a `Dockerfile` for containerized development.
 
-### Call Session Stats
-
-```
-GET /api/call-sessions/stats
-Headers: x-user-id: u1 | u2
-```
-
-Returns call statistics.
-
-**Response (u1 - empty):**
-```json
-{
-  "totalSessions": 0,
-  "averageDuration": 0,
-  "totalAIInteractions": 0,
-  "lastSession": []
-}
+### Build the Docker image
+```bash
+docker build -t hintro-dashboard .
 ```
 
-**Response (u2 - randomized):**
-```json
-{
-  "totalSessions": 126,
-  "averageDuration": 2211,
-  "totalAIInteractions": 16,
-  "lastSession": [
-    "2026-05-09T14:15:59.550Z",
-    "2026-05-07T05:39:52.481Z",
-    "2026-04-09T23:23:31.808Z"
-  ]
-}
+### Run the container in the foreground
+```bash
+docker run --rm -p 4173:4173 --name hintro-dashboard hintro-dashboard
 ```
 
-**Data ranges (u2 only):**
-- `totalSessions`: 1-200 (random)
-- `averageDuration`: 1-8000 seconds (random)
-- `totalAIInteractions`: 1-70 (random)
-- `lastSession`: Array of 3 dates (within last 60 days)
-
----
-
-### Call History
-
-```
-GET /api/call-sessions?limit=N
-Headers: x-user-id: u1 | u2
+### Run the container in detached mode
+```bash
+docker run -d -p 4173:4173 --name hintro-dashboard hintro-dashboard
 ```
 
-Returns list of call sessions with pagination.
-
-**Query Parameters:**
-| Parameter | Type | Default | Description |
-|-----------|------|---------|-------------|
-| `limit` | number | 10 | Number of sessions to return |
-
-**Response (u1 - empty):**
-```json
-{
-  "callSessions": [],
-  "pagination": {
-    "page": 1,
-    "limit": 3,
-    "totalCount": 0,
-    "totalPages": 1,
-    "hasNextPage": false,
-    "hasPrevPage": false
-  }
-}
+### Stop and remove the detached container
+```bash
+docker stop hintro-dashboard
+docker rm hintro-dashboard
 ```
 
-**Response (u2 - randomized):**
-```json
-{
-  "callSessions": [
-    {
-      "_id": "cs1",
-      "user_id": "u2",
-      "status": "ended",
-      "client": "Acme Corp",
-      "description": "Product demo",
-      "started_at": "2026-04-29T03:38:35.444Z",
-      "ended_at": "2026-04-29T04:43:06.444Z",
-      "total_duration_seconds": 3871,
-      "language": ["en"],
-      "auto_gen_ai_response": false,
-      "save_transcript": true,
-      "transcript": null,
-      "transcript_final": false,
-      "ai_interactions": 2,
-      "call_framework_id": null,
-      "participants": [
-        { "name": "Jane Smith", "isUser": true },
-        { "name": "Client", "isUser": false }
-      ],
-      "ended_reason": "user_ended",
-      "createdAt": "2026-04-29T03:38:35.444Z",
-      "updatedAt": "2026-04-29T04:43:06.444Z"
-    }
-  ],
-  "pagination": { ... }
-}
-```
+### Docker container details
+- Base image: `node:20-alpine`
+- Work directory: `/app`
+- Exposed port: `4173`
+- Startup command: `npm run dev -- --host 0.0.0.0 --port 4173`
 
-**Data ranges (u2 only):**
-- Random clients: Acme Corp, TechStart, BigCorp, StartupXYZ, Enterprise Inc, etc.
-- Random descriptions: Sales call, Product demo, Discovery call, etc.
-- Random durations: 300-3600 seconds
-- Random dates within last 60 days
+## App Flow
+- `/login` - login screen with two demo user roles
+- `/dashboard` - protected main dashboard
+- `/` - redirects to `/dashboard`
 
----
+If the user is not authenticated, `/dashboard` will redirect to `/login`.
 
-## Postman Collection
+## Login Roles
+The app includes two mock login roles to demonstrate different UI states:
+- `u1` — empty or onboarding state with fewer dashboard items
+- `u2` — active state with filled metrics and recent call history
 
-Import `postman-collection.json` into Postman for quick testing.
+The selected role is saved in `localStorage` under `hintro_user_id`.
 
-Variables:
-- `baseUrl`: the api url provided in the assignment
-- `userId`: u1 or u2
-- `limit`: number of sessions
+## Project Structure
+- `src/`
+  - `App.tsx` - application router and global modal state
+  - `pages/`
+    - `LoginPage.tsx` - login page with email/password inputs and demo role buttons
+    - `DashboardPage.tsx` - main dashboard, data fetch logic, cards, call history, and logout modal
+  - `components/`
+    - `Button.tsx` - button component with multiple variants
+    - `Modal.tsx` - generic dialog wrapper
+    - `FeedbackModal.tsx` - rating and feedback form overlay
+    - `Sidebar.tsx` - responsive sidebar with navigation actions
+    - `Topbar.tsx` - top navigation bar with logout and menu buttons
+    - `StarRating.tsx` - rating input component
+    - `StatCard.tsx` - metric card component
+    - `CallRow.tsx` - recent call row inside call history
+  - `context/`
+    - `AuthContext.tsx` - auth provider and hooks for user state
+  - `services/`
+    - `api.ts` - mock dashboard data service for profile, stats, and call history
+  - `types/`
+    - `api.ts` - TypeScript interfaces for API models
+  - `utils/`
+    - `formatters.ts` - helper functions for dates, times, and strings
+  - `styles/`
+    - `theme.css` - CSS variables and global theme styles
+
+## Conventions
+- `src/` contains all client-side application code
+- UI components are stored in `src/components/`
+- route-specific pages are stored in `src/pages/`
+- shared state is provided through React Context in `src/context/`
+- mock API behavior is implemented in `src/services/api.ts`
+- `localStorage` is used only for persisting authentication role state
+- CSS variables in `src/styles/theme.css` control spacing, colors, and typography
+
+## Assumptions
+- This repository is a frontend-only assignment and does not include a real backend.
+- Mock data is returned from the local API service rather than a network service.
+- User login is not validated against real credentials; role buttons simulate login.
+- The dashboard routes and UI are designed to match the assignment’s expected flows.
+- The application uses browser `localStorage` to preserve the selected demo user role.
+
+## Key Features
+- Protected client-side routing via React Router
+- Role-based dashboards for empty and active states
+- Dashboard metric cards and grouped recent calls
+- Feedback modal popup
+- Logout confirmation modal
+- Responsive mobile and desktop layouts
+
+## Notes
+- The app is intended for demonstration and can be extended with real API integration.
+- `npm run build` generates optimized assets for production.
+- Docker mode runs the Vite dev server inside a container for local preview.

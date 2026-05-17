@@ -3,14 +3,14 @@
 A responsive, Vite-powered React + TypeScript dashboard built for the Hintro frontend assignment.
 
 ## Overview
-This project simulates a modern meeting dashboard experience using local state and mock API data. It includes:
-- protected client-side routing
-- login states for two user profiles
-- dynamic dashboard cards and recent call history
-- feedback collection via modal
-- a mobile-friendly sidebar and topbar UI
+This project simulates a modern meeting dashboard using local state and mock API responses. It includes:
+- authenticated client-side routing
+- two user roles (`u1` and `u2`) to represent empty and active data states
+- dashboard metrics, call history, and insights cards
+- a feedback modal for user ratings
+- responsive layout for mobile and desktop
 
-The app is implemented with React 19, TypeScript, React Router v7, and uses `localStorage` to persist auth state.
+The app is built with React 19, TypeScript, Vite, and React Router v7. It uses `localStorage` to persist auth state across browser refreshes.
 
 ## Tech Stack
 - React 19
@@ -18,103 +18,141 @@ The app is implemented with React 19, TypeScript, React Router v7, and uses `loc
 - Vite 8
 - React Router DOM 7
 - Lucide React icons
-- ESLint with React hooks plugin
+- ESLint
 
-## Getting Started
-1. Open a terminal and go to the dashboard folder:
-   `cd hintro-dashboard`
+## Prerequisites
+- Node.js 20.x installed
+- npm 10.x installed
+- Docker installed if using container mode
+
+## Setup
+1. Open a terminal and change into the dashboard project:
+   ```bash
+   cd hintro-dashboard
+   ```
 2. Install dependencies:
-   `npm install`
-3. Start the development server:
-   `npm run dev`
-4. Visit the local URL printed in the terminal.
+   ```bash
+   npm install
+   ```
 
-## Available Scripts
-- `npm run dev` - Start the Vite development server
-- `npm run build` - Run TypeScript build and generate production assets
-- `npm run preview` - Preview the production build locally
-- `npm run lint` - Run ESLint over the source files
+## Run Locally
+Start the development server:
+```bash
+npm run dev
+```
+Then open the URL shown in the terminal (default: `http://localhost:4173`).
+
+## Production Build
+Build the app for production:
+```bash
+npm run build
+```
+Preview the production build:
+```bash
+npm run preview
+```
+
+## Linting
+Run ESLint to validate source code:
+```bash
+npm run lint
+```
 
 ## Docker
-The project includes a `Dockerfile` for containerized development with Vite.
+This project includes a `Dockerfile` for containerized development.
 
-### Build and run locally
-1. Build the Docker image:
-   `docker build -t hintro-dashboard .`
-2. Run the container:
-   `docker run --rm -p 4173:4173 --name hintro-dashboard hintro-dashboard`
-3. Open the app in your browser at `http://localhost:4173`.
+### Build the Docker image
+```bash
+docker build -t hintro-dashboard .
+```
 
-### Run as a detached container
-1. Start detached:
-   `docker run -d -p 4173:4173 --name hintro-dashboard hintro-dashboard`
-2. Stop the container:
-   `docker stop hintro-dashboard`
-3. Remove the container if needed:
-   `docker rm hintro-dashboard`
+### Run the container in the foreground
+```bash
+docker run --rm -p 4173:4173 --name hintro-dashboard hintro-dashboard
+```
 
-### Container details
+### Run the container in detached mode
+```bash
+docker run -d -p 4173:4173 --name hintro-dashboard hintro-dashboard
+```
+
+### Stop and remove the detached container
+```bash
+docker stop hintro-dashboard
+docker rm hintro-dashboard
+```
+
+### Docker container details
 - Base image: `node:20-alpine`
-- Working directory: `/app`
-- Exposes port `4173`
-- Starts the Vite dev server with `npm run dev -- --host 0.0.0.0 --port 4173`
+- Work directory: `/app`
+- Exposed port: `4173`
+- Startup command: `npm run dev -- --host 0.0.0.0 --port 4173`
 
 ## App Flow
-- `/login` - Login page with two role buttons
-- `/dashboard` - Protected dashboard page
-- `/` - Redirects to `/dashboard`
+- `/login` - login screen with two demo user roles
+- `/dashboard` - protected main dashboard
+- `/` - redirects to `/dashboard`
 
-If a user is not authenticated, `/dashboard` redirects to `/login`.
+If the user is not authenticated, `/dashboard` will redirect to `/login`.
 
-## Login States
-The app supports two mocked user roles:
-- `u1` - empty state user, representative of a new or minimal dataset
-- `u2` - active state user, representative of a populated dashboard with recent calls and stats
+## Login Roles
+The app includes two mock login roles to demonstrate different UI states:
+- `u1` — empty or onboarding state with fewer dashboard items
+- `u2` — active state with filled metrics and recent call history
 
-Login state is stored in `localStorage` under `hintro_user_id` and restored on page refresh.
+The selected role is saved in `localStorage` under `hintro_user_id`.
 
 ## Project Structure
 - `src/`
-  - `App.tsx` - router setup, protected route logic, and global modal state
-  - `components/` - shared UI building blocks
-    - `Button.tsx`
-    - `Modal.tsx`
-    - `FeedbackModal.tsx`
-    - `Sidebar.tsx`
-    - `Topbar.tsx`
-    - `StarRating.tsx`
-    - `StatCard.tsx`
-    - `CallRow.tsx`
+  - `App.tsx` - application router and global modal state
   - `pages/`
-    - `LoginPage.tsx` - login UI with email/password inputs and demo roles
-    - `DashboardPage.tsx` - main dashboard, data loading, stats, recent calls, and logout modal
+    - `LoginPage.tsx` - login page with email/password inputs and demo role buttons
+    - `DashboardPage.tsx` - main dashboard, data fetch logic, cards, call history, and logout modal
+  - `components/`
+    - `Button.tsx` - button component with multiple variants
+    - `Modal.tsx` - generic dialog wrapper
+    - `FeedbackModal.tsx` - rating and feedback form overlay
+    - `Sidebar.tsx` - responsive sidebar with navigation actions
+    - `Topbar.tsx` - top navigation bar with logout and menu buttons
+    - `StarRating.tsx` - rating input component
+    - `StatCard.tsx` - metric card component
+    - `CallRow.tsx` - recent call row inside call history
   - `context/`
-    - `AuthContext.tsx` - authentication state provider and hooks
+    - `AuthContext.tsx` - auth provider and hooks for user state
   - `services/`
-    - `api.ts` - mock data service for profile, stats, and call history
+    - `api.ts` - mock dashboard data service for profile, stats, and call history
   - `types/`
-    - `api.ts` - shared data model definitions
+    - `api.ts` - TypeScript interfaces for API models
   - `utils/`
-    - `formatters.ts` - date, time, and string formatting helpers
+    - `formatters.ts` - helper functions for dates, times, and strings
   - `styles/`
-    - `theme.css` - global CSS variables and base theme styles
+    - `theme.css` - CSS variables and global theme styles
+
+## Conventions
+- `src/` contains all client-side application code
+- UI components are stored in `src/components/`
+- route-specific pages are stored in `src/pages/`
+- shared state is provided through React Context in `src/context/`
+- mock API behavior is implemented in `src/services/api.ts`
+- `localStorage` is used only for persisting authentication role state
+- CSS variables in `src/styles/theme.css` control spacing, colors, and typography
+
+## Assumptions
+- This repository is a frontend-only assignment and does not include a real backend.
+- Mock data is returned from the local API service rather than a network service.
+- User login is not validated against real credentials; role buttons simulate login.
+- The dashboard routes and UI are designed to match the assignment’s expected flows.
+- The application uses browser `localStorage` to preserve the selected demo user role.
 
 ## Key Features
-- Protected routing with React Router and `Navigate`
-- Role-based UI states (`u1`, `u2`)
-- Dashboard cards for total sessions, average duration, AI usage, and last session
-- Grouped recent calls by date with formatted call details
-- Mobile-first responsive sidebar and topbar
-- Feedback modal overlay accessible from the sidebar
+- Protected client-side routing via React Router
+- Role-based dashboards for empty and active states
+- Dashboard metric cards and grouped recent calls
+- Feedback modal popup
 - Logout confirmation modal
-
-## Styling & UX
-- Layout uses CSS variables for colors and spacing
-- Components are styled for desktop and mobile breakpoints
-- Icons are provided by `lucide-react`
-- Login form includes password visibility toggle
+- Responsive mobile and desktop layouts
 
 ## Notes
-- No backend service is connected; data is retrieved from a local mock API in `src/services/api.ts`.
-- This project is intended as a frontend assignment implementation and demonstration of UI/UX flows.
-- The app is built to be easy to extend with real API integration later.
+- The app is intended for demonstration and can be extended with real API integration.
+- `npm run build` generates optimized assets for production.
+- Docker mode runs the Vite dev server inside a container for local preview.
