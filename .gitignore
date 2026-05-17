@@ -1,0 +1,21 @@
+# System Files
+.DS_Store
+Thumbs.db
+.skill/
+
+# Archives & Temporary Backups
+*.zip
+*.tar.gz
+*.fig
+
+# Duplicate Assignment Folders
+Frontend Assignment/
+Frontend Assignment (1)/
+Frontend Assignment (2)/
+
+# Node dependencies (handled inside subfolders, but good as fallback)
+node_modules/
+dist/
+build/
+.env
+.env.*.local

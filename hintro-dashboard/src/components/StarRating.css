@@ -1,0 +1,18 @@
+.star-rating {
+  display: flex;
+  gap: var(--spacing-sm);
+  justify-content: center;
+}
+
+.star-icon {
+  cursor: pointer;
+  transition: var(--transition-default);
+}
+
+.star-rating.readonly .star-icon {
+  cursor: default;
+}
+
+.star-icon.filled {
+  /* color handled via props */
+}

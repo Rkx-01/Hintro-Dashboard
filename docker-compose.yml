@@ -1,0 +1,20 @@
+version: '3.9'
+
+services:
+  hintro-frontend:
+    build:
+      context: ./hintro-dashboard
+      dockerfile: Dockerfile
+    container_name: hintro-frontend
+    ports:
+      - '4173:4173'
+    environment:
+      - HOST=0.0.0.0
+      - PORT=4173
+    volumes:
+      - ./hintro-dashboard:/app:cached
+      - /app/node_modules
+    working_dir: /app
+    command: npm run dev -- --host 0.0.0.0 --port 4173
+    stdin_open: true
+    tty: true
